@@ -1,37 +1,18 @@
-# Dependências
-/node_modules
-
-# Build do Next.js
-/.next/
-/out/
-
-# Variáveis de ambiente — NUNCA enviar para o GitHub (passwords, chaves reais)
+node_modules
+.next
+out
+dist
+coverage
 .env
 .env*.local
-
-# Prisma & base de dados local de desenvolvimento/teste
-/prisma/dev.db
-/.pgdata/
-/.tmp-test/
-
-# Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Ficheiros do sistema/editor
+*.log
 .DS_Store
-*.pem
-.vscode/*
-!.vscode/extensions.json
-
-# Vercel
-.vercel
-
-# TypeScript
-*.tsbuildinfo
+/data/
+/storage/
+src/generated/
 next-env.d.ts
+.tsbuildinfo
+*.tsbuildinfo
 
-# Relatórios de testes de navegador
-/playwright-report/
-/test-results/
+.cache/
+.tmp-counter-test/

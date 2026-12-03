@@ -1,48 +1,245 @@
-# Pro Capital — Livraria Digital
+# Venâncio & Gideane — Our Private World
 
-Site institucional e loja de livros da Pro Capital, com Next.js, Prisma e NextAuth.
+> Um universo só nosso. Um lugar onde o tempo guarda as nossas histórias.
 
-## Desenvolvimento e testes locais
+Plataforma privada para duas pessoas: Venâncio e Gideane. Guarda fotografias, vídeos,
+cartas, pequenos momentos, marcos do tempo e tudo o que ainda querem viver juntos.
+Não existe registo público, não existe partilha por omissão e não há conteúdo inventado:
+o arquivo começa vazio e cresce com o que o casal lá puser.
 
-1. Instale as dependências com `npm ci` e copie `.env.example` para `.env`.
-2. Para uma base local isolada, execute `npm run db:local` num terminal; noutro, configure `DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/template1?sslmode=disable` no `.env` e execute `npm run db:setup`. Esse comando aplica migrações e dados iniciais: não o use numa base de produção sem avaliação prévia. Para os testes de integração, o seed precisa de `ADMIN_BOOTSTRAP_EMAIL=admin@procapitalmz.com` e de uma password local forte em `ADMIN_BOOTSTRAP_PASSWORD`.
-3. Inicie `npm run dev` (ou `npm run build` seguido de `npm start`) na porta 3000. Com a base e o servidor ativos, execute `npm test`. Os testes HTTP usam `http://127.0.0.1:3000` e modificam dados: use apenas uma base descartável. Alguns testes de SEO esperam ambiente de produção; para executá-los, faça o build e inicie o servidor com `VERCEL_ENV=production` num ambiente local isolado.
-4. Execute `npx tsc --noEmit` e `npm run lint`. O lint mantém avisos sobre efeitos legados em vez de alterar fluxos de loja e administração.
+- **Início** — contador ao segundo, contagem para o próximo aniversário, atividade recente.
+- **Fotografias / Vídeos** — galeria privada, favoritos, comentários, reações e downloads.
+- **Álbuns** — coleções mistas (fotos + vídeos), com download do álbum em ZIP, banda sonora própria e apresentação automática (slideshow) ao som da música.
+- **Música** — biblioteca partilhada: ficheiros próprios (MP3, M4A, AAC, WAV, OGG, FLAC até 60 MB) ou links do YouTube/Spotify. Cada álbum e cada carta pode ter a sua música; há também um leitor geral com lista que continua a tocar ao navegar.
+- **A nossa história** — linha do tempo dos momentos que quiseram marcar.
+- **Cartas para ti** — cartas enviadas, rascunhos privados, favoritas, «Abrir quando…» e desbloqueio futuro.
+- **Pequenos momentos** — notas e frases que só vocês entenderiam.
+- **Ainda vamos viver** — lista partilhada de experiências: por realizar, em preparação, realizado.
+- **Datas especiais** — calendário, contagens decrescentes e o aniversário do casal em destaque.
+- **365 dias, infinitas memórias** — cada ciclo mensal e os marcos de 1/3/6/9 meses e 1/2/3/5/10 anos.
+- **Notificações** — avisos internos com indicador de não lidas, histórico e ligação direta.
+- **Definições** — identidade, data do contador, segurança, acessos, armazenamento e sessões.
 
-## Colocar em produção
+O contador começa a **4 de outubro de 2025, 00:00 em Africa/Luanda** (UTC+1) e pode ser
+ajustado em Definições. É calculado com calendário real (anos, meses, dias, horas, minutos
+e segundos), não com blocos de 30 dias, e atualiza-se a cada segundo no browser.
 
-1. Na Vercel, em **Settings → Environment Variables**, configure no ambiente Production: `DATABASE_URL`, `AUTH_SECRET` (gerar com `npx auth secret`), `NEXT_PUBLIC_SITE_URL=https://procapital-livros-fix-migration.vercel.app`, `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `EMAIL_FROM`, `ADMIN_ALERT_EMAIL` e um fornecedor: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` ou `RESEND_API_KEY`. Não coloque segredos no Git. O bootstrap cria o administrador no seed, não por simples atribuição de variáveis; avalie e execute o seed de forma controlada.
-2. Conforme os serviços efetivamente usados, configure `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` e, opcionalmente, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PAYMENT_WEBHOOK_HMAC_SECRET`, `MPESA_API_KEY`, `NEXT_PUBLIC_HERO_VIDEO_URL` e `NEXT_PUBLIC_HERO_POSTER_URL`. O build pode continuar quando a BD está inacessível; verifique as migrações e o funcionamento real da base antes de publicar.
-3. Em **Settings → Domains**, adicione `procapitalmz.com` e `www.procapitalmz.com`, use os registos DNS exatos apresentados pela Vercel, aguarde validação e HTTPS. Configure `www` como redirecionamento permanente para `procapitalmz.com`. Verifique o domínio de produção `*.vercel.app`: se a Vercel não permitir redirecioná-lo separadamente sem afetar previews, configure um redirecionamento específico para esse host de produção; não redirecione todos os previews. Os previews devem devolver `Disallow: /` no robots. Outros domínios só devem ser adicionados e redirecionados se forem seus.
-4. Crie a propriedade GA4 e coloque o ID G-… na variável correspondente. No Google Search Console, adicione o prefixo `https://procapitalmz.com/` (ou propriedade de domínio via DNS), copie o código de verificação, faça novo deploy e verifique. Submeta `https://procapitalmz.com/sitemap.xml`; peça indexação da home, `/catalogo`, `/editoras`, `/contactos` e três livros reais.
-5. No Bing Webmaster Tools, importe a propriedade do Search Console ou use o código `msvalidate.01`, faça redeploy e verifique; submeta o mesmo sitemap.
-6. Crie/reclame o Google Business Profile, confirmando nome, morada e telefone reais e consistentes com o site. Forneça capas, logos e outros conteúdos reais antes de os integrar.
+## Estado da Fase 1
 
-### Checklist de validação após o deploy
+Auditoria e correções técnicas preparadas para revisão, **sem publicação nem alterações
+nos serviços reais**. Relatório: [docs/FASE-1-AUDITORIA.md](docs/FASE-1-AUDITORIA.md).
+A aplicação recusa SQLite/disco local em produção e exige PostgreSQL com TLS verificado,
+Supabase Storage, dois emails autorizados e segredos distintos. A recuperação por email
+fica explicitamente indisponível (503) até à Fase 3; não há links em logs nem recuperação
+administrativa da conta da outra pessoa.
 
-- [ ] `robots.txt` e `sitemap.xml` respondem 200; sitemap apenas com o domínio canónico; previews bloqueados e domínio alternativo redirecionado.
-- [ ] Página inexistente devolve 404; páginas privadas e `/obrigado` têm noindex; `/admin` pode redirecionar utilizadores sem sessão.
-- [ ] Títulos, descriptions e canonical próprios para home, catálogo, livro e editora; imagens de partilha respondem.
-- [ ] Validar Organization/BookStore, BreadcrumbList, FAQPage e Book no Rich Results Test e em validator.schema.org.
-- [ ] Testar contacto com email real e redirecionamento; confirmar visita no GA4 em tempo real.
-- [ ] Confirmar propriedade e estado do sitemap no Search Console e no Bing; testar pedidos de indexação.
-- [ ] Executar Lighthouse mobile e registar resultados reais de Performance, SEO e Acessibilidade; investigar valores abaixo de 90.
-- [ ] Consultar `site:procapitalmz.com` mais tarde: rastreio e indexação não são garantidos nem imediatos; podem demorar dias ou semanas.
+## Fase 2 — preparação do Supabase
 
-### Testes de navegador (Playwright)
+Migração restritiva, auditoria somente de leitura e testes PostgreSQL locais preparados.
+**Nenhuma configuração real foi confirmada**: conectar o Supabase para inventariar, fazer
+backup e aplicar o plano revisto. Ver [docs/FASE-2-SUPABASE.md](docs/FASE-2-SUPABASE.md).
 
-Instale Chromium com `npx playwright install chromium` e inicie o site num servidor separado. `BASE_URL=http://127.0.0.1:3000 npm run test:e2e` corre testes de leitura; também aceita uma URL de preview. Os testes atuais são uma cobertura **parcial**, não uma validação de todos os fluxos críticos.
+---
 
-O teste de contacto é ignorado por defeito e só pode correr com site e `DATABASE_URL` locais. Use uma BD descartável, inicie o servidor local com `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` e `RESEND_API_KEY` vazios para impedir emails reais, e depois execute `E2E_LOCAL_WRITE=1 DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/template1?sslmode=disable npm run test:e2e`. O teste cria um endereço `example.invalid` único e elimina os registos criados. Não o execute apontado para produção ou com fornecedor de email ativo.
+## Stack
 
-### URL de produção temporário
+| Camada | Tecnologia |
+| --- | --- |
+| Aplicação | Next.js 15.5 (App Router), React 18, TypeScript |
+| Estilo | Tailwind CSS 3.4, tipografia Cormorant Garamond + Jost |
+| Dados | Prisma previsto na especificação → **Kysely** neste ambiente (motor do Prisma não instalável aqui) |
+| Base de dados | SQLite em desenvolvimento; PostgreSQL (Supabase, eu-central-1) em produção |
+| Ficheiros | Bucket privado (`casamento`) no Supabase Storage; disco local em desenvolvimento |
+| Autenticação | Sessões próprias em cookie httpOnly + bcrypt + limitação de tentativas |
+| Validação | Zod (servidor e cliente) |
+| ZIP | `archiver` (streaming, sem ficheiros temporários) |
 
-O endereço público temporário é `https://procapital-livros-fix-migration.vercel.app`. O projeto usa-o por defeito para URLs canónicos, sitemap e metadados. Na Vercel, confirme que `NEXT_PUBLIC_SITE_URL` no ambiente Production está definido para esse endereço (uma variável existente tem prioridade sobre o valor por defeito) e faça um novo deployment. Previews continuam a ser bloqueados no robots. O endereço de email comercial não foi alterado; a sua entrega deve ser confirmada separadamente.
+> Prisma não foi possível de instalar neste sandbox (binários bloqueados). Kysely cumpre
+> o mesmo papel com SQL tipado, funciona em SQLite e Postgres e manteve o schema
+> portável entre os dois motores. A troca está isolada em `src/lib/db`.
 
-Para um futuro domínio próprio, adicione e valide o domínio no projeto Vercel, siga os valores DNS apresentados pela Vercel, confirme HTTPS e redirecionamento da variante secundária; só depois atualize `NEXT_PUBLIC_SITE_URL` em Production, publique novamente e verifique canonical, robots e sitemap. Não elimine registos de email sem os rever.
+---
 
-### Fase demonstrativa sem preços
+## Começar localmente
 
-`DEMO_MODE` em `lib/demo.ts` está ativo. A interface pública apresenta condições sob consulta, o catálogo/PDF não apresenta montantes de livros, pedidos de cotação novos não recebem uma estimativa automática e o checkout devolve 503. A área comercial de compra apresenta uma mensagem temporária; dados de catálogo e encomendas anteriores não são apagados. Os valores históricos e administrativos continuam a existir e podem ser acessíveis em áreas privadas ou ficheiros do projeto: este modo não é uma eliminação de dados nem uma medida de confidencialidade.
+```bash
+npm install
+cp .env.example .env
 
-Não desative o modo até os preços, stock e regras de checkout serem confirmados pelo proprietário e testados em ambiente isolado. Antes de publicar, teste os percursos e idiomas com dados de teste e verifique a versão em produção.
+# segredos fortes
+node -e "const c=require('crypto');console.log(c.randomBytes(48).toString('base64'))"   # SESSION_SECRET
+node -e "const c=require('crypto');console.log(c.randomBytes(48).toString('base64'))"   # MEDIA_SIGNING_SECRET
+
+# contas iniciais (nunca ficam no código)
+# SEED_VENANCIO_EMAIL / SEED_VENANCIO_PASSWORD / SEED_GIDEANE_EMAIL / SEED_GIDEANE_PASSWORD
+# início do contador: SEED_RELATIONSHIP_START="2025-10-04"
+
+npm run setup   # desenvolvimento: schema + contas + candidatos SQL
+npm run dev     # http://localhost:3000
+```
+
+Apenas em desenvolvimento, se as palavras-passe não forem definidas no `.env`, o seed gera-as e mostra-as **uma vez**
+no terminal. Podem ser alteradas em Definições → Segurança.
+
+O arquivo começa **vazio**: sem fotografias, sem cartas, sem datas inventadas. A única
+informação pré-definida é a data de início do relacionamento (configurável).
+
+---
+
+## Contador e calendário
+
+- Início: `2025-10-03T23:00:00.000Z` = 04/10/2025 00:00 em `Africa/Luanda`.
+- `src/lib/relationship.ts` faz conversão hora civil ↔ instante UTC com `Intl`, soma meses
+  com ajuste de fim de mês (31 Jan + 1 mês = 28/29 Fev) e decompõe o resto em dias/horas/
+  minutos/segundos.
+- O próximo aniversário é sempre 4 de outubro às 00:00 de Luanda. No próprio dia a
+  contagem fica a zero, aparece a mensagem especial e a animação de celebração; a partir
+  do dia seguinte aponta para o ano seguinte.
+- 365 dias: um cartão por cada ciclo mensal («Outubro de 2025», …) onde se guarda uma
+  recordação, uma frase ou uma fotografia.
+- Marcos automáticos: 1, 3, 6, 9 meses e 1, 2, 3, 5, 10 anos. Marcos pessoais livres.
+
+Testes do calendário (15 verificações, sem servidor):
+
+```bash
+npm run test:counter
+```
+
+---
+
+## Privacidade, segurança e permissões
+
+- Duas contas individuais, sem registo público e sem password partilhada. Nenhuma pode
+  editar/remover/recuperar a identidade da outra. O espaço de memórias continua partilhado.
+- Sessão em cookie `httpOnly`, `SameSite=Lax`, com expiração e revogação; limitação de
+  tentativas de login por janela temporal; CSRF exigido em todos os pedidos mutáveis.
+- Toda a API valida a sessão no servidor e filtra por `space_id`; nenhuma consulta à base de
+  dados é feita a partir do browser.
+- **Rascunhos de cartas** são visíveis apenas para quem escreve. Cartas enviadas ficam
+  visíveis para autor e destinatário; com data de desbloqueio futura, o **corpo não sai do
+  servidor** até essa data (só o título, a categoria e a contagem).
+- Bucket privado; media servida por URL assinada de curta duração (2 h local, 60 s no
+  Supabase) e validada em `/api/media/[...key]` com sessão obrigatória.
+- Upload direto para o armazenamento por URL assinada (vídeos grandes não passam pela
+  Vercel); tipos MIME, extensões perigosas e limites configuráveis validados no servidor
+  (`LIMITS` em `src/lib/config.ts`). Tamanho/MIME declarados não substituem limites do bucket nem inspeção do binário.
+- Downloads só com sessão: ficheiro individual (`/api/download?ids=…`), seleção múltipla
+  (ZIP) e álbum completo (ZIP). Não são criados links públicos nem permanentes.
+- Registo de atividade com autor identificado (`activities`) e notificações internas
+  (`notifications`). Nenhuma notificação externa é enviada sem configuração explícita.
+- Limpeza de artefactos de teste desativada por omissão (`ALLOW_TEST_CLEANUP=false`);
+  só o smoke a usa, em ambiente local.
+
+---
+
+## Modelo de dados
+
+Tabelas base (`0001_init.sql`): `users`, `sessions`, `password_reset_tokens`,
+`login_attempts`, `albums`, `media_items`, `timeline_entries`, `moments`, `special_dates`,
+`app_settings`, `upload_logs`.
+
+Migração aditiva `0002_universe.sql` (não altera nem apaga nada do que existe):
+`comments` (com `parent_id` para respostas), `reactions` (uma por pessoa e memória, 5 tipos),
+`activities`, `notifications`, `letters`, `milestones` (automáticos, mensais e pessoais) e
+`wishes`. `scripts/ddl.mjs` é a fonte única do schema; os ficheiros SQL são gerados.
+
+Reação e comentário guardam autor e data; comentários têm edição/remoção restrita ao autor.
+As notificações têm tipo, título, ligação direta e `read_at`.
+
+---
+
+## Produção: Supabase + Vercel
+
+1. Rever [o relatório da Fase 1](docs/FASE-1-AUDITORIA.md) e os bloqueios antes de publicar.
+2. Usar `.env.production.example` como referência: PostgreSQL/pooler com
+   `sslmode=verify-full`, Supabase Storage explícito, dois segredos distintos e aleatórios,
+   `APP_URL` HTTPS e `AUTHORIZED_EMAILS` com **exatamente os dois emails reais**.
+3. Na Fase 2, fazer backup, inventariar tabelas/políticas antigas e aplicar as migrações
+   `0001_init.sql`, `0002_universe.sql` e `0003_security_boundary.sql` revistas. Políticas permissivas antigas não são
+   anuladas por uma nova política `USING(false)`. Não assumir segurança só por ativar RLS.
+4. Confirmar bucket privado e políticas sem leitura anónima, quotas e limites reais de
+   tamanho/MIME. A chave service role fica apenas no servidor. Ver `supabase/README.md`.
+5. `SHOW_RESET_LINK=false` e `ALLOW_TEST_CLEANUP=false`. Produção rejeita `true`, mesmo
+   se configurado por engano. O email de recuperação **ainda precisa de implementação**.
+6. Só depois das migrações verificadas, executar `seed` administrativamente com emails
+   e passwords individuais explícitos. `db:setup`/`setup` são apenas desenvolvimento.
+   O seed não modifica passwords de contas existentes e não imprime passwords de produção.
+7. Testar os serviços reais, configurar variáveis no ambiente correto e fazer o deploy
+   apenas após aprovação das fases correspondentes. Não executar smoke em produção.
+
+Backups PostgreSQL e cópias/recuperação dos objetos devem ser configurados e ensaiados
+separadamente; backup da BD não é backup dos ficheiros do Storage.
+
+---
+
+## Estrutura
+
+```
+src/app/(app)         páginas privadas (início, fotografias, vídeos, álbuns, história,
+                      cartas, momentos, sonhos, marcos, datas, notificações, definições)
+src/app/(auth)        login, recuperação e redefinição de palavra-passe
+src/app/api           auth, media, uploads, fotos/vídeos, álbuns, comentários, reações,
+                      notificações, atividades, cartas, sonhos, marcos, downloads, admin
+src/components        shell, galeria/lightbox, interação, cartas, sonhos, marcos, datas
+src/lib               auth, storage, assinatura, serviços, validação, relationship, formatação
+scripts               schema, seed, geração de SQL, testes de contador e smoke
+supabase/migrations   schema PostgreSQL + RLS + bucket privado (com rollback)
+storage/              armazenamento local (ignorado pelo Git)
+```
+
+---
+
+## Scripts
+
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` / `npm start` | Build e servidor de produção |
+| `npm run setup` | Desenvolvimento: schema + contas + exportação de candidatos SQL |
+| `npm run db:setup` | Schema local de desenvolvimento (bloqueado em produção) |
+| `npm run db:sql` | Exporta candidatos históricos para `.cache`, sem reescrever migrações |
+| `npm run db:sql:check` | Verifica consistência das migrações históricas |
+| `npm run supabase:audit` | Auditoria read-only do PostgreSQL/Supabase real, requer ligação protegida |
+| `npm run test:supabase` | Testes de migrações/RLS com PostgreSQL embutido (PGlite) |
+| `npm run seed` | Cria as duas contas ausentes; não altera credenciais existentes |
+| `npm run test:counter` | Testes do contador e do aniversário (calendário real) |
+| `npm test` | Calendário + testes de segurança isolados, sem servidor nem credenciais reais |
+| `npm run test:security` | Configuração, CSRF, ficheiros, privacidade, tokens e sessões |
+| `npm run smoke` | 98 verificações HTTP (apenas ambiente de teste local com duas contas fictícias) |
+| `npm run check` | Verificação de tipos + build de produção |
+
+```bash
+npm test           # sem servidor
+# Para smoke: iniciar npm run dev noutro terminal, com BD/ficheiros e contas de teste
+npm run smoke
+```
+
+O smoke cobre: login das duas contas, password errada, CSRF, proteção de rotas, contador e
+contagem decrescente, upload assinado + registo, media assinada (401/403/206), vídeo grande
+(URL direta) e acima do limite (413), comentários com resposta e permissões, 5 reações
+(alterar/remover), notificações (não lidas, marcar, ligação direta) e histórico, cartas
+(rascunho privado, envio, desbloqueio futuro, favoritos, permissões), sonhos, marcos
+automáticos e pessoais, downloads individual/seleção/álbum (ZIP válido), CRUD de datas,
+história e momentos, estatísticas e logout.
+
+---
+
+## Limitações conhecidas
+
+- **Email**: sem envio real integrado. A recuperação responde 503 em produção, sem
+  gerar ou registar links. Apenas desenvolvimento pode ativar SHOW_RESET_LINK=true.
+  É obrigatório integrar e testar um provedor na Fase 3, antes da publicação.
+- **Compressão de vídeo**: sem transcodificação (exigiria FFmpeg); o vídeo é guardado no
+  formato original.
+- **Notificações externas**: deliberadamente ausentes. Só serão ligadas com consentimento
+  e configuração explícita.
+- **Prisma**: substituído por Kysely neste ambiente (ver acima).
+
+## Música (migração 0004)
+
+- Aplicar `supabase/migrations/0004_music.sql` **depois** da 0003. Só acrescenta duas tabelas (`music_tracks`, `music_attachments`) com a mesma RLS restritiva e acrescenta os tipos `audio/*` à lista do bucket `casamento`. Reverter: `supabase/rollbacks/0004_music.down.sql`.
+- Se a 0003 for reaplicada depois da 0004, volta a repor a lista de tipos sem áudio: reaplicar a 0004.
+- Ficheiros de áudio ficam em `music/` no bucket privado e saem por URLs assinados, como as fotografias.
+- Links: só `https` do YouTube e do Spotify; o servidor extrai o identificador e reconstrói o URL de incorporação (nunca usa o texto colado num `<iframe>`). A CSP ganhou `frame-src` apenas para `youtube-nocookie.com` e `open.spotify.com`.
+- Limites conhecidos: nos links, o navegador não deixa controlar o leitor de terceiros (pausa/seguinte só funcionam em ficheiros próprios; o Spotify sem sessão só toca excertos). Música de uma carta fechada só aparece depois de a carta abrir.
+- `npm run test:music` e o bloco «Música» do `npm run smoke` cobrem validação de links, upload, permissões e remoção.
